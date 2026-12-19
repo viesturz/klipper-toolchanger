@@ -248,6 +248,14 @@ class Toolchanger:
             del self.tools[prev_number]
             self.tool_numbers.remove(prev_number)
             self.tool_names.remove(tool.name)
+        replaced = self.tools.get(number)
+        if replaced is not None:
+            # The replaced tool gives up its number, so reassigning it later
+            # cannot release a number that now belongs to another tool.
+            index = self.tool_names.index(replaced.name)
+            del self.tool_numbers[index]
+            del self.tool_names[index]
+            replaced.tool_number = -1
         self.tools[number] = tool
         position = bisect.bisect_left(self.tool_numbers, number)
         self.tool_numbers.insert(position, number)
